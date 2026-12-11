@@ -5,10 +5,42 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
+    provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+    provider  = "postgresql"
+    url       = env("POSTGRES_PRISMA_URL") // uses connection pooling
+    directUrl = env("POSTGRES_URL_NON_POOLING") // uses a direct connection
+}
+
+model Player {
+    name             String             @id
+    RecordsToPlayers RecordsToPlayers[]
+}
+
+model Record {
+    id               String             @id @default(uuid())
+    firstPlacePoint  Int
+    secondPlacePoint Int
+    thirdPlacePoint  Int
+    fourthPlacePoint Int
+    RecordsToPlayers RecordsToPlayers[]
+}
+
+enum Place {
+    FIRST
+    SECOND
+    THIRD
+    FOURTH
+}
+
+model RecordsToPlayers {
+    record     Record @relation(fields: [recordId], references: [id])
+    recordId   String
+    player     Player @relation(fields: [playerName], references: [name])
+    playerName String
+    place      Place
+
+    @@unique([recordId, playerName])
 }
